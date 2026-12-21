@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Navidad de Tessa - 20 Niveles</title>
+    <meta name="description" content="Ayuda a Papá Noel y a Rodolfo a lanzar los regalos dentro de las chimeneas a través de 20 niveles navideños.">
+    <!-- Open Graph para compartir en Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Navidad de Tessa">
+    <meta property="og:description" content="Ayuda a Papá Noel y a Rodolfo a lanzar los regalos dentro de las chimeneas a través de 20 niveles navideños.">
+    <meta property="og:image" content="og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Navidad de Tessa">
+    <meta name="twitter:description" content="Ayuda a Papá Noel y a Rodolfo a lanzar los regalos dentro de las chimeneas a través de 20 niveles navideños.">
+    <meta name="twitter:image" content="og-image.png">
+    <!-- Facebook Instant Games SDK (opcional, se activa automáticamente dentro de Facebook) -->
+    <script src="https://connect.facebook.net/en_US/fbinstant.7.1.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #0b162c;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        canvas {
+            display: block;
+            background: linear-gradient(180deg, #071022 0%, #132544 65%, #1e3a63 100%);
+            width: 100%;
+            height: 100%;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(9, 19, 38, 0.85);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .card {
+            background: #132342;
+            border: 2px solid #f4c430;
+            border-radius: 16px;
+            padding: 28px 24px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        h1 {
+            color: #f4c430;
+            font-size: 1.9rem;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1rem;
+            margin-bottom: 16px;
+            color: #dbeafe;
+            line-height: 1.4;
+        }
+
+        .best-badge {
+            display: inline-block;
+            background: rgba(244, 196, 48, 0.15);
+            border: 1px solid rgba(244, 196, 48, 0.5);
+            color: #fde047;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #3b82f6;
+            font-size: 1.1rem;
+            margin-bottom: 14px;
+            text-align: center;
+            outline: none;
+            background: #0f1c36;
+            color: #fff;
+        }
+
+        input[type="text"]::placeholder {
+            color: #94a3b8;
+        }
+
+        .lang-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .btn-lang {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid #93c5fd;
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-lang.active {
+            background: #e11d48;
+            border-color: #fda4af;
+        }
+
+        .btn-play {
+            background: #e11d48;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 36px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.5);
+            width: 100%;
+            transition: transform 0.1s;
+        }
+
+        .btn-play:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: #1e3a8a;
+            color: #fff;
+            border: 1px solid #60a5fa;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-facebook {
+            background: #1877f2;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(24, 119, 242, 0.4);
+        }
+
+        .btn-facebook:active {
+            transform: scale(0.97);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .stat-box {
+            background: #0f1c36;
+            border: 1px solid #2563eb;
+            border-radius: 10px;
+            padding: 10px 8px;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: #93c5fd;
+            margin-bottom: 4px;
+        }
+
+        .stat-val {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fde047;
+        }
+
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px #000;
+            pointer-events: none;
+            z-index: 5;
+            flex-wrap: wrap;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hud-pill {
+            background: rgba(15, 28, 54, 0.65);
+            border: 1px solid rgba(147, 197, 253, 0.3);
+            padding: 5px 11px;
+            border-radius: 999px;
+        }
+
+        .hud-combo {
+            color: #fde047;
+            border-color: rgba(253, 224, 71, 0.6);
+        }
+
+        .hud-controls {
+            display: flex;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .icon-btn {
+            background: rgba(19, 35, 66, 0.85);
+            border: 1px solid #60a5fa;
+            color: #fff;
+            border-radius: 10px;
+            width: 38px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.94);
+        }
+
+        .icon-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        #credit {
+            position: absolute;
+            bottom: 8px;
+            right: 12px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.85);
+            text-shadow: 1px 1px 3px #000;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        #dropHint {
+            position: absolute;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 1px 1px 3px #000;
+            pointer-events: none;
+            z-index: 5;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 600px) {
+            #hud {
+                font-size: 0.85rem;
+                gap: 6px;
+            }
+            .hud-group {
+                gap: 6px;
+            }
+            .hud-pill {
+                padding: 4px 8px;
+            }
+            #dropHint {
+                font-size: 0.78rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="hud" class="hidden">
+        <div class="hud-group">
+            <div class="hud-pill" id="hudLevel">Nivel: 1/20</div>
+            <div class="hud-pill" id="hudScore">Puntos: 0</div>
+            <div class="hud-pill" id="hudTime">00:00</div>
+            <div class="hud-pill hud-combo hidden" id="hudCombo">x2</div>
+            <div class="hud-pill hidden" id="hudWind">Viento: 0</div>
+        </div>
+        <div class="hud-group">
+            <div class="hud-pill" id="hudPlayer">Jugador: --</div>
+            <div class="hud-pill" id="hudGifts">Regalos: 0/3</div>
+            <div class="hud-controls">
+                <button class="icon-btn" id="muteBtn" type="button" title="Sonido" aria-label="Sonido"></button>
+                <button class="icon-btn" id="pauseBtn" type="button" title="Pausa" aria-label="Pausa"></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dropHint" class="hidden">Toca la pantalla o presiona ESPACIO para lanzar regalos</div>
+    <div id="credit">Tessa y papi</div>
+
+    <!-- Pantalla de inicio -->
+    <div id="startScreen" class="overlay">
+        <div class="card">
+            <h1 id="titleTxt">Navidad de Tessa</h1>
+            <p id="subTxt">Ayuda a Papá Noel y a Rodolfo a lanzar los regalos dentro de las chimeneas.</p>
+            <div id="startBestBadge" class="best-badge hidden">Récord: 0</div>
+            <div class="lang-row">
+                <button class="btn-lang active" id="btnES" type="button">Español</button>
+                <button class="btn-lang" id="btnEN" type="button">English</button>
+            </div>
+            <input type="text" id="playerNameInput" placeholder="Escribe tu nombre" maxlength="20">
+            <button class="btn-play" id="startBtn" type="button">JUGAR</button>
+        </div>
+    </div>
+
+    <!-- Pantalla de pausa -->
+    <div id="pauseScreen" class="overlay hidden">
+        <div class="card">
+            <h1 id="pauseTitle">Juego en Pausa</h1>
+            <p id="pauseSub">Tómate un respiro navideño.</p>
+            <button class="btn-play" id="resumeBtn" type="button">Continuar</button>
+            <button class="btn-secondary" id="pauseRestartBtn" type="button">Reiniciar</button>
+        </div>
+    </div>
+
+    <!-- Pantalla final -->
+    <div id="endScreen" class="overlay hidden">
+        <div class="card">
+            <h1 id="endTitle">¡Feliz Navidad para todos!</h1>
+            <p id="endSub">¡Completaste los 20 niveles!</p>
+            <div id="newRecordBadge" class="best-badge hidden">¡Nuevo Récord!</div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label" id="statScoreLbl">Puntuación</div>
+                    <div class="stat-val" id="statScoreVal">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label" id="statBestLbl">Récord</div>
+                    <div class="stat-val" id="statBestVal">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label" id="statAccLbl">Precisión</div>
+                    <div class="stat-val" id="statAccVal">0%</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label" id="statGiftsLbl">Regalos</div>
+                    <div class="stat-val" id="statGiftsVal">0</div>
+                </div>
+            </div>
+            <button class="btn-play" id="restartBtn" type="button">Jugar de nuevo</button>
+            <button class="btn-facebook" id="shareBtn" type="button">Compartir en Facebook</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const startScreen = document.getElementById('startScreen');
+            const pauseScreen = document.getElementById('pauseScreen');
+            const endScreen = document.getElementById('endScreen');
+            const hud = document.getElementById('hud');
+            const dropHint = document.getElementById('dropHint');
+
+            const hudLevel = document.getElementById('hudLevel');
+            const hudScore = document.getElementById('hudScore');
+            const hudTime = document.getElementById('hudTime');
+            const hudCombo = document.getElementById('hudCombo');
+            const hudWind = document.getElementById('hudWind');
+            const hudPlayer = document.getElementById('hudPlayer');
+            const hudGifts = document.getElementById('hudGifts');
+
+            const muteBtn = document.getElementById('muteBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const startBtn = document.getElementById('startBtn');
+            const resumeBtn = document.getElementById('resumeBtn');
+            const pauseRestartBtn = document.getElementById('pauseRestartBtn');
+            const restartBtn = document.getElementById('restartBtn');
+            const shareBtn = document.getElementById('shareBtn');
+            const playerNameInput = document.getElementById('playerNameInput');
+            const btnES = document.getElementById('btnES');
+            const btnEN = document.getElementById('btnEN');
+
+            const titleTxt = document.getElementById('titleTxt');
+            const subTxt = document.getElementById('subTxt');
+            const startBestBadge = document.getElementById('startBestBadge');
+            const pauseTitle = document.getElementById('pauseTitle');
+            const pauseSub = document.getElementById('pauseSub');
+            const endTitle = document.getElementById('endTitle');
+            const endSub = document.getElementById('endSub');
+            const newRecordBadge = document.getElementById('newRecordBadge');
+            const statScoreLbl = document.getElementById('statScoreLbl');
+            const statBestLbl = document.getElementById('statBestLbl');
+            const statAccLbl = document.getElementById('statAccLbl');
+            const statGiftsLbl = document.getElementById('statGiftsLbl');
+            const statScoreVal = document.getElementById('statScoreVal');
+            const statBestVal = document.getElementById('statBestVal');
+            const statAccVal = document.getElementById('statAccVal');
+            const statGiftsVal = document.getElementById('statGiftsVal');
+
+            const SVG_SOUND_ON = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+            const SVG_SOUND_OFF = '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
+            const SVG_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+            const SVG_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+
+            const STORAGE_NAME = 'navidad_player_name';
+            const STORAGE_BEST = 'navidad_best_score';
+            const STORAGE_BEST_TIME = 'navidad_best_time';
+            const STORAGE_MUTE = 'navidad_muted';
+
+            let lang = 'es';
+            const i18n = {
+                es: {
+                    title: 'Navidad de Tessa',
+                    sub: 'Ayuda a Papá Noel y a Rodolfo a lanzar los regalos dentro de las chimeneas.',
+                    placeholder: 'Escribe tu nombre',
+                    play: 'JUGAR',
+                    level: 'Nivel',
+                    score: 'Puntos',
+                    best: 'Récord',
+                    wind: 'Viento',
+                    player: 'Jugador',
+                    gifts: 'Regalos',
+                    hint: 'Toca la pantalla o presiona ESPACIO para lanzar regalos',
+                    pauseTitle: 'Juego en Pausa',
+                    pauseSub: 'Tómate un respiro navideño.',
+                    resume: 'Continuar',
+                    restart: 'Reiniciar',
+                    endTitle: '¡Feliz Navidad para todos!',
+                    endSub: '¡Completaste los 20 niveles!',
+                    endSubTime: (t, b) => `¡Completaste los 20 niveles en ${t}! (+${b} pts por tiempo)`,
+                    newRecord: '¡Nuevo Récord!',
+                    accuracy: 'Precisión',
+                    playAgain: 'Jugar de nuevo',
+                    shareFB: 'Compartir en Facebook',
+                    shareMsg: (s) => `¡Completé los 20 niveles de Navidad de Tessa con ${s} puntos!`,
+                    levelBanner: '¡Nivel',
+                    windNotice: '¡Cuidado con el viento!'
+                },
+                en: {
+                    title: 'Navidad de Tessa',
+                    sub: 'Help Santa Claus and Rudolph drop gifts into the chimneys.',
+                    placeholder: 'Enter your name',
+                    play: 'PLAY',
+                    level: 'Level',
+                    score: 'Score',
+                    best: 'Best',
+                    wind: 'Wind',
+                    player: 'Player',
+                    gifts: 'Gifts',
+                    hint: 'Tap the screen or press SPACE to drop gifts',
+                    pauseTitle: 'Game Paused',
+                    pauseSub: 'Take a quick Christmas breather.',
+                    resume: 'Resume',
+                    restart: 'Restart',
+                    endTitle: 'Feliz Navidad para todos!',
+                    endSub: 'You completed all 20 levels!',
+                    endSubTime: (t, b) => `You completed all 20 levels in ${t}! (+${b} time bonus)`,
+                    newRecord: 'New Record!',
+                    accuracy: 'Accuracy',
+                    playAgain: 'Play again',
+                    shareFB: 'Share on Facebook',
+                    shareMsg: (s) => `I completed all 20 levels of Navidad de Tessa with ${s} points!`,
+                    levelBanner: 'Level',
+                    windNotice: 'Watch out for the wind!'
+                }
+            };
+
+            // Audio sintetizado con Web Audio API
+            const Sound = {
+                ctx: null,
+                muted: localStorage.getItem(STORAGE_MUTE) === 'true',
+                init() {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                },
+                playTone(freq, type, duration, gainVal, delay = 0, slideTo = null) {
+                    if (this.muted) return;
+                    this.init();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (slideTo) {
+                        osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+                    }
+                    gain.gain.setValueAtTime(gainVal, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration);
+                },
+                drop() {
+                    this.playTone(420, 'sine', 0.14, 0.08, 0, 220);
+                },
+                hit(combo) {
+                    const base = 523.25 * Math.pow(1.06, Math.min(combo, 8));
+                    this.playTone(base, 'triangle', 0.16, 0.12, 0);
+                    this.playTone(base * 1.5, 'sine', 0.22, 0.1, 0.06);
+                },
+                miss() {
+                    this.playTone(150, 'sine', 0.12, 0.06, 0, 90);
+                },
+                levelUp() {
+                    [523.25, 659.25, 783.99].forEach((f, i) => {
+                        this.playTone(f, 'triangle', 0.18, 0.1, i * 0.08);
+                    });
+                },
+                victory() {
+                    [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) => {
+                        this.playTone(f, 'triangle', 0.24, 0.12, i * 0.1);
+                    });
+                }
+            };
+
+            function updateControlIcons() {
+                muteBtn.innerHTML = Sound.muted ? SVG_SOUND_OFF : SVG_SOUND_ON;
+                pauseBtn.innerHTML = gameState === 'paused' ? SVG_PLAY : SVG_PAUSE;
+            }
+
+            muteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                Sound.muted = !Sound.muted;
+                localStorage.setItem(STORAGE_MUTE, String(Sound.muted));
+                updateControlIcons();
+            });
+
+            // Estado del juego
+            let W = window.innerWidth;
+            let H = window.innerHeight;
+            let gameState = 'menu'; // 'menu' | 'playing' | 'paused' | 'end'
+            let playerName = localStorage.getItem(STORAGE_NAME) || '';
+            let bestScore = parseInt(localStorage.getItem(STORAGE_BEST) || '0', 10) || 0;
+            let bestTimeSec = parseInt(localStorage.getItem(STORAGE_BEST_TIME) || '0', 10) || 0;
+            let playElapsedMs = 0;
+            if (playerName) playerNameInput.value = playerName;
+
+            let level = 1;
+            const maxLevels = 20;
+            let score = 0;
+            let combo = 0;
+            let giftsDelivered = 0;
+            let giftsNeeded = 3;
+            let totalGiftsDelivered = 0;
+            let giftsThrown = 0;
+
+            let santaX = 80;
+            let santaY = 92;
+            let santaSpeed = 3.0;
+            let wind = 0;
+            let bannerTimer = 0;
+            let bannerText = '';
+            let bannerSubText = '';
+
+            let snowflakes = [];
+            let stars = [];
+            let mountains = [];
+            let pines = [];
+            let houses = [];
+            let gifts = [];
+            let particles = [];
+            let floatingTexts = [];
+            let smokePuffs = [];
+            let houseTimer = 0;
+            let animTime = 0;
+            let lastTimestamp = 0;
+
+            function initScenery() {
+                snowflakes = [];
+                for (let i = 0; i < 95; i++) {
+                    snowflakes.push({
+                        x: Math.random() * W,
+                        y: Math.random() * H,
+                        r: Math.random() * 2.6 + 1,
+                        s: Math.random() * 1.1 + 0.5,
+                        d: Math.random() * 0.7 - 0.35
+                    });
+                }
+
+                stars = [];
+                for (let i = 0; i < 45; i++) {
+                    stars.push({
+                        x: Math.random() * W,
+                        y: Math.random() * (H * 0.55),
+                        r: Math.random() * 1.6 + 0.6,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                mountains = [];
+                const mCount = Math.ceil(W / 180) + 2;
+                for (let i = 0; i < mCount; i++) {
+                    mountains.push({
+                        x: i * 180,
+                        w: 220 + Math.random() * 80,
+                        h: 110 + Math.random() * 90
+                    });
+                }
+
+                pines = [];
+                const pCount = Math.ceil(W / 70) + 3;
+                for (let i = 0; i < pCount; i++) {
+                    pines.push({
+                        x: i * 70 + Math.random() * 25,
+                        h: 36 + Math.random() * 28
+                    });
+                }
+            }
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                W = window.innerWidth;
+                H = window.innerHeight;
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                santaY = Math.max(76, Math.min(110, H * 0.14));
+                initScenery();
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            function applyLang(l) {
+                lang = l;
+                btnES.classList.toggle('active', l === 'es');
+                btnEN.classList.toggle('active', l === 'en');
+                titleTxt.textContent = i18n[l].title;
+                subTxt.textContent = i18n[l].sub;
+                playerNameInput.placeholder = i18n[l].placeholder;
+                startBtn.textContent = i18n[l].play;
+                dropHint.textContent = i18n[l].hint;
+                pauseTitle.textContent = i18n[l].pauseTitle;
+                pauseSub.textContent = i18n[l].pauseSub;
+                resumeBtn.textContent = i18n[l].resume;
+                pauseRestartBtn.textContent = i18n[l].restart;
+                endTitle.textContent = i18n[l].endTitle;
+                endSub.textContent = i18n[l].endSub;
+                newRecordBadge.textContent = i18n[l].newRecord;
+                statScoreLbl.textContent = i18n[l].score;
+                statBestLbl.textContent = i18n[l].best;
+                statAccLbl.textContent = i18n[l].accuracy;
+                statGiftsLbl.textContent = i18n[l].gifts;
+                restartBtn.textContent = i18n[l].playAgain;
+                shareBtn.textContent = i18n[l].shareFB;
+                if (bestScore > 0) {
+                    startBestBadge.textContent = `${i18n[l].best}: ${bestScore}`;
+                    startBestBadge.classList.remove('hidden');
+                }
+                updateHUD();
+            }
+
+            btnES.addEventListener('click', () => applyLang('es'));
+            btnEN.addEventListener('click', () => applyLang('en'));
+
+            function formatTime(totalSec) {
+                const mins = Math.floor(totalSec / 60);
+                const secs = totalSec % 60;
+                return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            function updateHUD() {
+                hudLevel.textContent = `${i18n[lang].level}: ${level}/${maxLevels}`;
+                hudScore.textContent = `${i18n[lang].score}: ${score}`;
+                hudTime.textContent = formatTime(Math.floor(playElapsedMs / 1000));
+                hudPlayer.textContent = `${i18n[lang].player}: ${playerName || (lang === 'es' ? 'Jugador' : 'Player')}`;
+                hudGifts.textContent = `${i18n[lang].gifts}: ${giftsDelivered}/${giftsNeeded}`;
+
+                if (combo >= 2) {
+                    hudCombo.textContent = `x${combo}`;
+                    hudCombo.classList.remove('hidden');
+                } else {
+                    hudCombo.classList.add('hidden');
+                }
+
+                if (Math.abs(wind) > 0.001) {
+                    const arrow = wind > 0 ? '->' : '<-';
+                    const strength = Math.round(Math.abs(wind) * 100);
+                    hudWind.textContent = `${i18n[lang].wind}: ${arrow} ${strength}`;
+                    hudWind.classList.remove('hidden');
+                } else {
+                    hudWind.classList.add('hidden');
+                }
+            }
+
+            function startLevel(lvl) {
+                level = lvl;
+                giftsDelivered = 0;
+                giftsNeeded = Math.min(2 + Math.ceil(lvl / 3), 8);
+                santaSpeed = 2.4 + lvl * 0.22;
+
+                if (lvl >= 6) {
+                    const dir = lvl % 2 === 0 ? 1 : -1;
+                    const mag = lvl >= 13 ? 0.036 : 0.02;
+                    wind = dir * mag;
+                } else {
+                    wind = 0;
+                }
+
+                houses = [];
+                gifts = [];
+                smokePuffs = [];
+                houseTimer = 35;
+
+                bannerTimer = 110;
+                bannerText = lang === 'es' ? `¡Nivel ${lvl}!` : `Level ${lvl}!`;
+                bannerSubText = Math.abs(wind) > 0.001 ? i18n[lang].windNotice : '';
+
+                updateHUD();
+            }
+
+            function spawnHouse() {
+                const hW = 105 + Math.random() * 45;
+                const hH = 95 + Math.random() * 50;
+                const chimW = Math.max(28, 42 - level * 0.7);
+                const chimH = 34;
+                const roofH = 26;
+                houses.push({
+                    x: W + 40,
+                    y: H - 14 - hH,
+                    w: hW,
+                    h: hH,
+                    roofH: roofH,
+                    chimX: 18 + Math.random() * (hW - chimW - 36),
+                    chimW: chimW,
+                    chimH: chimH,
+                    color: ['#7c2d12', '#1e3a8a', '#374151', '#7f1d1d', '#065f46'][Math.floor(Math.random() * 5)],
+                    lightsPhase: Math.random() * 6,
+                    hit: false,
+                    smokeTimer: 0
+                });
+            }
+
+            function spawnParticles(x, y, color, count) {
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 1 + Math.random() * 3.5;
+                    particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 1.5,
+                        r: 2 + Math.random() * 2.5,
+                        life: 1,
+                        color
+                    });
+                }
+            }
+
+            function dropGift() {
+                if (gameState !== 'playing') return;
+                if (gifts.length > 6) return;
+                const sleighScale = W < 520 ? Math.max(0.62, W / 520) : 1;
+                giftsThrown++;
+                Sound.drop();
+                gifts.push({
+                    x: santaX + 36 * sleighScale,
+                    y: santaY + 22 * sleighScale,
+                    vx: 0,
+                    vy: 2,
+                    size: 19,
+                    rot: 0,
+                    vrot: (Math.random() - 0.5) * 0.06,
+                    color: ['#ef4444', '#22c55e', '#f59e0b', '#3b82f6'][Math.floor(Math.random() * 4)]
+                });
+            }
+
+            function startGame() {
+                Sound.init();
+                const typed = playerNameInput.value.trim();
+                playerName = typed ? typed : (lang === 'es' ? 'Jugador' : 'Player');
+                localStorage.setItem(STORAGE_NAME, playerName);
+
+                score = 0;
+                combo = 0;
+                totalGiftsDelivered = 0;
+                giftsThrown = 0;
+                playElapsedMs = 0;
+                particles = [];
+                floatingTexts = [];
+
+                startScreen.classList.add('hidden');
+                pauseScreen.classList.add('hidden');
+                endScreen.classList.add('hidden');
+                hud.classList.remove('hidden');
+                dropHint.classList.remove('hidden');
+                gameState = 'playing';
+                updateControlIcons();
+                startLevel(1);
+            }
+
+            function togglePause() {
+                if (gameState === 'playing') {
+                    gameState = 'paused';
+                    pauseScreen.classList.remove('hidden');
+                    updateControlIcons();
+                } else if (gameState === 'paused') {
+                    gameState = 'playing';
+                    pauseScreen.classList.add('hidden');
+                    updateControlIcons();
+                }
+            }
+
+            function finishGame() {
+                gameState = 'end';
+                hud.classList.add('hidden');
+                dropHint.classList.add('hidden');
+                Sound.victory();
+
+                const elapsedSec = Math.max(1, Math.round(playElapsedMs / 1000));
+                const timeBonus = Math.max(0, Math.round(3000 - elapsedSec * 10));
+                score += timeBonus;
+
+                const isNewRecord = score > bestScore || (score === bestScore && (bestTimeSec === 0 || elapsedSec < bestTimeSec));
+                if (isNewRecord) {
+                    bestScore = score;
+                    bestTimeSec = elapsedSec;
+                    localStorage.setItem(STORAGE_BEST, String(bestScore));
+                    localStorage.setItem(STORAGE_BEST_TIME, String(bestTimeSec));
+                }
+
+                const acc = giftsThrown > 0 ? Math.round((totalGiftsDelivered / giftsThrown) * 100) : 0;
+                endSub.textContent = i18n[lang].endSubTime(formatTime(elapsedSec), timeBonus);
+                statScoreVal.textContent = String(score);
+                statBestVal.textContent = String(bestScore);
+                statAccVal.textContent = `${acc}%`;
+                statGiftsVal.textContent = String(totalGiftsDelivered);
+                newRecordBadge.classList.toggle('hidden', !isNewRecord);
+
+                if (bestScore > 0) {
+                    startBestBadge.textContent = `${i18n[lang].best}: ${bestScore}`;
+                    startBestBadge.classList.remove('hidden');
+                }
+                if (isFBInstant && typeof FBInstant !== 'undefined') {
+                    try {
+                        FBInstant.postSessionScore(bestScore);
+                    } catch (_) {}
+                }
+                endScreen.classList.remove('hidden');
+            }
+
+            let isFBInstant = false;
+            if (typeof FBInstant !== 'undefined') {
+                FBInstant.initializeAsync().then(() => {
+                    isFBInstant = true;
+                    FBInstant.setLoadingProgress(100);
+                    return FBInstant.startGameAsync();
+                }).then(() => {
+                    const fbName = FBInstant.player.getName();
+                    if (fbName && !playerNameInput.value.trim()) {
+                        playerName = fbName;
+                        playerNameInput.value = fbName;
+                        updateHUD();
+                    }
+                }).catch(() => {
+                    isFBInstant = false;
+                });
+            }
+
+            shareBtn.addEventListener('click', () => {
+                const msg = i18n[lang].shareMsg(score);
+                if (isFBInstant && typeof FBInstant !== 'undefined') {
+                    FBInstant.shareAsync({
+                        intent: 'SHARE',
+                        text: msg
+                    }).catch(() => {});
+                } else {
+                    const url = encodeURIComponent(window.location.href);
+                    const quote = encodeURIComponent(msg);
+                    window.open(
+                        `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${quote}`,
+                        '_blank',
+                        'noopener,noreferrer,width=600,height=450'
+                    );
+                }
+            });
+
+            startBtn.addEventListener('click', startGame);
+            restartBtn.addEventListener('click', startGame);
+            pauseRestartBtn.addEventListener('click', startGame);
+            resumeBtn.addEventListener('click', togglePause);
+            pauseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                togglePause();
+            });
+
+            playerNameInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    startGame();
+                }
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && gameState === 'playing') {
+                    e.preventDefault();
+                    dropGift();
+                } else if (e.code === 'Escape' || e.key === 'p' || e.key === 'P') {
+                    if (gameState === 'playing' || gameState === 'paused') {
+                        togglePause();
+                    }
+                }
+            });
+
+            canvas.addEventListener('pointerdown', () => {
+                if (gameState === 'playing') dropGift();
+            });
+
+            function drawStarsAndMoon() {
+                for (const s of stars) {
+                    const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(animTime * 2 + s.phase));
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Halo y Luna
+                const mx = W - 85;
+                const my = 82;
+                const grad = ctx.createRadialGradient(mx, my, 20, mx, my, 62);
+                grad.addColorStop(0, 'rgba(254, 240, 138, 0.35)');
+                grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(mx, my, 62, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(mx, my, 30, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function drawParallax(dt, moving) {
+                const speed = moving ? santaSpeed : 0.4;
+
+                // Montañas lejanas
+                ctx.fillStyle = '#0f2342';
+                for (const m of mountains) {
+                    if (moving || gameState === 'menu') {
+                        m.x -= speed * 0.15 * dt;
+                        if (m.x + m.w < 0) m.x = W + 20;
+                    }
+                    ctx.beginPath();
+                    ctx.moveTo(m.x, H - 14);
+                    ctx.lineTo(m.x + m.w / 2, H - 14 - m.h);
+                    ctx.lineTo(m.x + m.w, H - 14);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Pinos intermedios
+                for (const p of pines) {
+                    if (moving || gameState === 'menu') {
+                        p.x -= speed * 0.35 * dt;
+                        if (p.x + 30 < 0) p.x = W + 30;
+                    }
+                    ctx.fillStyle = '#0b3b2e';
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, H - 14 - p.h);
+                    ctx.lineTo(p.x - 16, H - 14);
+                    ctx.lineTo(p.x + 16, H - 14);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+
+            function drawSnow(dt) {
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                for (const f of snowflakes) {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    f.y += f.s * dt;
+                    f.x += (f.d + wind * 8) * dt;
+                    if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+                    if (f.x > W) f.x = 0;
+                    if (f.x < 0) f.x = W;
+                }
+            }
+
+            function drawReindeer(x, y, isRudolph, phase) {
+                const legSwing = Math.sin(animTime * 9 + phase) * 3;
+                ctx.save();
+                ctx.translate(x, y);
+                // Cuerpo
+                ctx.fillStyle = '#8d5524';
+                ctx.fillRect(0, 8, 22, 11);
+                // Patas animadas
+                ctx.fillRect(2 + legSwing, 19, 3, 7);
+                ctx.fillRect(16 - legSwing, 19, 3, 7);
+                // Cabeza
+                ctx.fillRect(18, 1, 10, 10);
+                // Cuernos
+                ctx.strokeStyle = '#d6c3a5';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(22, 1); ctx.lineTo(20, -6);
+                ctx.moveTo(25, 1); ctx.lineTo(28, -5);
+                ctx.stroke();
+                // Nariz (Rodolfo roja con brillo)
+                if (isRudolph) {
+                    ctx.fillStyle = 'rgba(255, 26, 26, 0.35)';
+                    ctx.beginPath();
+                    ctx.arc(29, 6, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = isRudolph ? '#ff1a1a' : '#2b1b12';
+                ctx.beginPath();
+                ctx.arc(29, 6, isRudolph ? 3.5 : 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawSantaSleigh(x, y) {
+                const sleighScale = W < 520 ? Math.max(0.62, W / 520) : 1;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(sleighScale, sleighScale);
+
+                // Cuerda
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(70, 18);
+                ctx.lineTo(250, 12);
+                ctx.stroke();
+
+                // Trineo
+                ctx.fillStyle = '#b91c1c';
+                ctx.fillRect(0, 12, 72, 22);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-6, 36);
+                ctx.lineTo(78, 36);
+                ctx.stroke();
+
+                // Papá Noel
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(22, -4, 24, 18);
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath();
+                ctx.arc(34, -10, 8, 0, Math.PI * 2);
+                ctx.fill();
+                // Barba
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(34, -6, 6, 0, Math.PI);
+                ctx.fill();
+                // Gorro
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.moveTo(26, -14);
+                ctx.lineTo(42, -14);
+                ctx.lineTo(30, -24);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(30, -24, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 4 pares de renos + Rodolfo adelante
+                for (let i = 0; i < 4; i++) {
+                    const bob = Math.sin(animTime * 6 + i) * 2;
+                    drawReindeer(95 + i * 38, (i % 2 === 0 ? 0 : 4) + bob, false, i * 1.1);
+                }
+                drawReindeer(247, 1 + Math.sin(animTime * 6 + 4) * 2, true, 4.4);
+                ctx.restore();
+            }
+
+            function drawHouse(h) {
+                const cx = h.x + h.chimX;
+                const cy = h.y - h.chimH - h.roofH * 0.45;
+
+                // Chimenea
+                ctx.fillStyle = '#991b1b';
+                ctx.fillRect(cx, cy, h.chimW, h.chimH + h.roofH * 0.45);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(cx - 3, cy, h.chimW + 6, 7);
+
+                // Tejado triangular con nieve
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.moveTo(h.x - 8, h.y);
+                ctx.lineTo(h.x + h.w / 2, h.y - h.roofH);
+                ctx.lineTo(h.x + h.w + 8, h.y);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = '#f1f5f9';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(h.x - 8, h.y);
+                ctx.lineTo(h.x + h.w / 2, h.y - h.roofH);
+                ctx.lineTo(h.x + h.w + 8, h.y);
+                ctx.stroke();
+
+                // Cuerpo de la casa
+                ctx.fillStyle = h.color;
+                ctx.fillRect(h.x, h.y, h.w, h.h);
+
+                // Luces navideñas bajo el techo
+                const lightColors = ['#ef4444', '#22c55e', '#fde047', '#38bdf8'];
+                for (let lx = h.x + 8; lx < h.x + h.w - 6; lx += 14) {
+                    const idx = Math.floor((lx + animTime * 3 + h.lightsPhase) % lightColors.length);
+                    ctx.fillStyle = lightColors[idx];
+                    ctx.beginPath();
+                    ctx.arc(lx, h.y + 4, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Ventana(s) iluminadas
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(h.x + h.w / 2 - 14, h.y + 26, 28, 28);
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(h.x + h.w / 2 - 14, h.y + 26, 28, 28);
+                ctx.beginPath();
+                ctx.moveTo(h.x + h.w / 2, h.y + 26);
+                ctx.lineTo(h.x + h.w / 2, h.y + 54);
+                ctx.moveTo(h.x + h.w / 2 - 14, h.y + 40);
+                ctx.lineTo(h.x + h.w / 2 + 14, h.y + 40);
+                ctx.stroke();
+
+                return { cx, cy };
+            }
+
+            function loop(timestamp) {
+                if (!lastTimestamp) lastTimestamp = timestamp;
+                const rawDt = (timestamp - lastTimestamp) / 16.6667;
+                lastTimestamp = timestamp;
+                const dt = gameState === 'paused' ? 0 : Math.min(Math.max(rawDt, 0.1), 3);
+
+                if (gameState !== 'paused') {
+                    animTime += 0.016 * dt;
+                }
+
+                ctx.clearRect(0, 0, W, H);
+                drawStarsAndMoon();
+                drawParallax(dt, gameState === 'playing');
+                drawSnow(dt);
+
+                // Suelo nevado
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(0, H - 14, W, 14);
+
+                if (gameState === 'playing' || gameState === 'paused') {
+                    if (gameState === 'playing') {
+                        const prevSec = Math.floor(playElapsedMs / 1000);
+                        playElapsedMs += dt * 16.6667;
+                        const currSec = Math.floor(playElapsedMs / 1000);
+                        if (currSec !== prevSec) {
+                            hudTime.textContent = formatTime(currSec);
+                        }
+                        santaX += Math.sin(animTime * 1.4) * 0.65 * dt;
+                        const maxSantaX = Math.max(20, W * 0.32);
+                        if (santaX < 20) santaX = 20;
+                        if (santaX > maxSantaX) santaX = maxSantaX;
+
+                        houseTimer -= dt;
+                        if (houseTimer <= 0) {
+                            spawnHouse();
+                            houseTimer = Math.max(68, 148 - level * 3);
+                        }
+                    }
+
+                    drawSantaSleigh(santaX, santaY);
+
+                    // Humo de chimeneas
+                    for (let i = smokePuffs.length - 1; i >= 0; i--) {
+                        const p = smokePuffs[i];
+                        if (gameState === 'playing') {
+                            p.x += (wind * 12 - santaSpeed * 0.3) * dt;
+                            p.y -= 0.7 * dt;
+                            p.r += 0.08 * dt;
+                            p.alpha -= 0.012 * dt;
+                        }
+                        if (p.alpha <= 0) {
+                            smokePuffs.splice(i, 1);
+                            continue;
+                        }
+                        ctx.fillStyle = `rgba(226, 232, 240, ${p.alpha.toFixed(2)})`;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Casas
+                    for (let i = houses.length - 1; i >= 0; i--) {
+                        const h = houses[i];
+                        if (gameState === 'playing') {
+                            h.x -= santaSpeed * dt;
+                            h.smokeTimer -= dt;
+                            if (h.smokeTimer <= 0) {
+                                smokePuffs.push({
+                                    x: h.x + h.chimX + h.chimW / 2,
+                                    y: h.y - h.chimH - h.roofH * 0.45 - 4,
+                                    r: 4 + Math.random() * 3,
+                                    alpha: 0.45
+                                });
+                                h.smokeTimer = 18 + Math.random() * 14;
+                            }
+                        }
+
+                        drawHouse(h);
+
+                        if (h.x + h.w < -50) houses.splice(i, 1);
+                    }
+
+                    // Regalos
+                    for (let i = gifts.length - 1; i >= 0; i--) {
+                        const g = gifts[i];
+                        if (gameState === 'playing') {
+                            g.vx += wind * dt;
+                            g.vy += 0.25 * dt;
+                            g.x += g.vx * dt;
+                            g.y += g.vy * dt;
+                            g.rot += g.vrot * dt;
+                        }
+
+                        ctx.save();
+                        ctx.translate(g.x + g.size / 2, g.y + g.size / 2);
+                        ctx.rotate(g.rot);
+                        ctx.fillStyle = g.color;
+                        ctx.fillRect(-g.size / 2, -g.size / 2, g.size, g.size);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillRect(-2, -g.size / 2, 4, g.size);
+                        ctx.fillRect(-g.size / 2, -2, g.size, 4);
+                        ctx.restore();
+
+                        if (gameState === 'playing') {
+                            let scored = false;
+                            for (const h of houses) {
+                                const cx = h.x + h.chimX;
+                                const cy = h.y - h.chimH - h.roofH * 0.45;
+                                if (!h.hit && g.x + g.size > cx && g.x < cx + h.chimW && g.y + g.size >= cy && g.y <= cy + 28) {
+                                    h.hit = true;
+                                    scored = true;
+                                    combo++;
+                                    const pts = 100 + (combo - 1) * 25;
+                                    score += pts;
+                                    giftsDelivered++;
+                                    totalGiftsDelivered++;
+                                    Sound.hit(combo);
+                                    spawnParticles(cx + h.chimW / 2, cy, '#fde047', 16);
+                                    spawnParticles(cx + h.chimW / 2, cy, g.color, 8);
+                                    floatingTexts.push({
+                                        x: cx + h.chimW / 2,
+                                        y: cy - 10,
+                                        text: combo >= 2 ? `+${pts} x${combo}` : `+${pts}`,
+                                        life: 1
+                                    });
+                                    updateHUD();
+
+                                    if (giftsDelivered >= giftsNeeded) {
+                                        if (level >= maxLevels) {
+                                            finishGame();
+                                        } else {
+                                            Sound.levelUp();
+                                            startLevel(level + 1);
+                                        }
+                                    }
+                                    break;
+                                }
+                            }
+                            if (scored) {
+                                gifts.splice(i, 1);
+                            } else if (g.y + g.size >= H - 14) {
+                                combo = 0;
+                                Sound.miss();
+                                spawnParticles(g.x + g.size / 2, H - 16, '#e2e8f0', 7);
+                                updateHUD();
+                                gifts.splice(i, 1);
+                            }
+                        }
+                    }
+
+                    // Partículas
+                    for (let i = particles.length - 1; i >= 0; i--) {
+                        const pt = particles[i];
+                        if (gameState === 'playing') {
+                            pt.x += pt.vx * dt;
+                            pt.y += pt.vy * dt;
+                            pt.vy += 0.1 * dt;
+                            pt.life -= 0.025 * dt;
+                        }
+                        if (pt.life <= 0) {
+                            particles.splice(i, 1);
+                            continue;
+                        }
+                        ctx.globalAlpha = pt.life;
+                        ctx.fillStyle = pt.color;
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.globalAlpha = 1;
+                    }
+
+                    // Textos flotantes
+                    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                        const ft = floatingTexts[i];
+                        if (gameState === 'playing') {
+                            ft.y -= 1.1 * dt;
+                            ft.life -= 0.02 * dt;
+                        }
+                        if (ft.life <= 0) {
+                            floatingTexts.splice(i, 1);
+                            continue;
+                        }
+                        ctx.globalAlpha = ft.life;
+                        ctx.font = 'bold 16px Segoe UI, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillText(ft.text, ft.x, ft.y);
+                        ctx.globalAlpha = 1;
+                    }
+
+                    // Banner de nivel
+                    if (bannerTimer > 0) {
+                        if (gameState === 'playing') bannerTimer -= dt;
+                        const alpha = Math.min(1, bannerTimer / 25);
+                        ctx.save();
+                        ctx.globalAlpha = alpha;
+                        ctx.textAlign = 'center';
+                        ctx.font = 'bold 34px Segoe UI, sans-serif';
+                        ctx.fillStyle = '#fde047';
+                        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+                        ctx.shadowBlur = 8;
+                        ctx.fillText(bannerText, W / 2, H * 0.36);
+                        if (bannerSubText) {
+                            ctx.font = 'bold 18px Segoe UI, sans-serif';
+                            ctx.fillStyle = '#93c5fd';
+                            ctx.fillText(bannerSubText, W / 2, H * 0.36 + 32);
+                        }
+                        ctx.restore();
+                    }
+                }
+
+                requestAnimationFrame(loop);
+            }
+
+            applyLang('es');
+            updateControlIcons();
+            requestAnimationFrame(loop);
+        })();
+    </script>
+</body>
+
+</html>
