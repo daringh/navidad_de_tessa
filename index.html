@@ -1543,6 +1543,7 @@
 
                         if (gameState === 'playing') {
                             let scored = false;
+                            let levelTransition = false;
                             for (const h of houses) {
                                 const cx = h.x + h.chimX;
                                 const cy = h.y - h.chimH - h.roofH * 0.45;
@@ -1572,12 +1573,14 @@
                                             Sound.levelUp();
                                             startLevel(level + 1);
                                         }
+                                        levelTransition = true;
                                     }
                                     break;
                                 }
                             }
                             if (scored) {
                                 gifts.splice(i, 1);
+                                if (levelTransition) break;
                             } else if (g.y + g.size >= H - 14) {
                                 combo = 0;
                                 Sound.miss();
