@@ -473,7 +473,7 @@
                     wind: 'Viento',
                     player: 'Jugador',
                     gifts: 'Regalos',
-                    hint: 'Toca la pantalla o presiona ESPACIO para lanzar regalos',
+                    hint: 'Toca / ESPACIO para lanzar regalos • Flechas para mover a Santa',
                     pauseTitle: 'Juego en Pausa',
                     pauseSub: 'Tómate un respiro navideño.',
                     resume: 'Continuar',
@@ -487,7 +487,10 @@
                     shareFB: 'Compartir en Facebook',
                     shareMsg: (s) => `¡Completé los 20 niveles de Navidad de Tessa con ${s} puntos!`,
                     levelBanner: '¡Nivel',
-                    windNotice: '¡Cuidado con el viento!'
+                    windNotice: '¡Cuidado con el viento!',
+                    cloudNotice: '¡Esquiva las nubes de tormenta!',
+                    owlNotice: '¡Cuidado con los búhos nocturnos!',
+                    snowballNotice: '¡Esquiva las bolas de hielo!'
                 },
                 en: {
                     title: 'Navidad de Tessa',
@@ -500,7 +503,7 @@
                     wind: 'Wind',
                     player: 'Player',
                     gifts: 'Gifts',
-                    hint: 'Tap the screen or press SPACE to drop gifts',
+                    hint: 'Tap / SPACE to drop gifts • Arrow keys to move Santa',
                     pauseTitle: 'Game Paused',
                     pauseSub: 'Take a quick Christmas breather.',
                     resume: 'Resume',
@@ -514,7 +517,10 @@
                     shareFB: 'Share on Facebook',
                     shareMsg: (s) => `I completed all 20 levels of Navidad de Tessa with ${s} points!`,
                     levelBanner: 'Level',
-                    windNotice: 'Watch out for the wind!'
+                    windNotice: 'Watch out for the wind!',
+                    cloudNotice: 'Dodge the storm clouds!',
+                    owlNotice: 'Watch out for night owls!',
+                    snowballNotice: 'Dodge the icy snowballs!'
                 }
             };
 
@@ -607,10 +613,16 @@
             let santaX = 80;
             let santaY = 92;
             let santaSpeed = 3.0;
+            let santaInvuln = 0;
             let wind = 0;
             let bannerTimer = 0;
             let bannerText = '';
             let bannerSubText = '';
+
+            const keys = {
+                ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false,
+                KeyW: false, KeyS: false, KeyA: false, KeyD: false
+            };
 
             let snowflakes = [];
             let stars = [];
@@ -618,10 +630,12 @@
             let pines = [];
             let houses = [];
             let gifts = [];
+            let obstacles = [];
             let particles = [];
             let floatingTexts = [];
             let smokePuffs = [];
             let houseTimer = 0;
+            let obstacleTimer = 0;
             let animTime = 0;
             let lastTimestamp = 0;
 
@@ -674,7 +688,11 @@
                 canvas.width = Math.floor(W * dpr);
                 canvas.height = Math.floor(H * dpr);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                santaY = Math.max(76, Math.min(110, H * 0.14));
+                if (gameState === 'menu') {
+                    santaY = Math.max(76, Math.min(110, H * 0.14));
+                } else {
+                    santaY = Math.max(58, Math.min(santaY, Math.max(120, H - 220)));
+                }
                 initScenery();
             }
             window.addEventListener('resize', resize);
@@ -758,14 +776,149 @@
 
                 houses = [];
                 gifts = [];
+                obstacles = [];
                 smokePuffs = [];
                 houseTimer = 35;
+                obstacleTimer = 85;
 
                 bannerTimer = 110;
                 bannerText = lang === 'es' ? `¡Nivel ${lvl}!` : `Level ${lvl}!`;
-                bannerSubText = Math.abs(wind) > 0.001 ? i18n[lang].windNotice : '';
+                if (lvl === 3) {
+                    bannerSubText = i18n[lang].cloudNotice;
+                } else if (lvl === 7) {
+                    bannerSubText = i18n[lang].owlNotice;
+                } else if (lvl === 12) {
+                    bannerSubText = i18n[lang].snowballNotice;
+                } else {
+                    bannerSubText = Math.abs(wind) > 0.001 ? i18n[lang].windNotice : '';
+                }
 
                 updateHUD();
+            }
+
+            function spawnObstacle() {
+                if (level < 3) return;
+                const minY = 64;
+                const maxY = Math.max(130, H - 230);
+                const y = minY + Math.random() * (maxY - minY);
+
+                let type = 'cloud';
+                if (level >= 12 && Math.random() < 0.35) {
+                    type = 'snowball';
+                } else if (level >= 7 && Math.random() < 0.48) {
+                    type = 'owl';
+                }
+
+                if (type === 'cloud') {
+                    obstacles.push({
+                        type,
+                        x: W + 60,
+                        y,
+                        w: 74 + Math.random() * 24,
+                        h: 34,
+                        speed: santaSpeed * (0.95 + Math.random() * 0.2),
+                        vy: 0,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                } else if (type === 'owl') {
+                    obstacles.push({
+                        type,
+                        x: W + 40,
+                        y,
+                        w: 38,
+                        h: 26,
+                        speed: santaSpeed * (1.18 + Math.random() * 0.22),
+                        vy: 0,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                } else {
+                    obstacles.push({
+                        type,
+                        x: W + 40,
+                        y,
+                        w: 28,
+                        h: 28,
+                        speed: santaSpeed * (1.35 + Math.random() * 0.25),
+                        vy: (Math.random() - 0.5) * 1.1,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            function drawObstacle(o) {
+                ctx.save();
+                if (o.type === 'cloud') {
+                    const cx = o.x + o.w / 2;
+                    const cy = o.y + o.h / 2;
+                    ctx.fillStyle = '#334155';
+                    ctx.beginPath();
+                    ctx.arc(cx - o.w * 0.22, cy + 3, 16, 0, Math.PI * 2);
+                    ctx.arc(cx, cy - 4, 20, 0, Math.PI * 2);
+                    ctx.arc(cx + o.w * 0.22, cy + 3, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#1e293b';
+                    ctx.beginPath();
+                    ctx.roundRect(o.x + 8, cy, o.w - 16, 14, 7);
+                    ctx.fill();
+                    // Relámpago intermitente
+                    if (Math.sin(animTime * 9 + o.phase) > 0.35) {
+                        ctx.fillStyle = '#facc15';
+                        ctx.beginPath();
+                        ctx.moveTo(cx + 2, cy + 10);
+                        ctx.lineTo(cx - 5, cy + 21);
+                        ctx.lineTo(cx + 1, cy + 21);
+                        ctx.lineTo(cx - 4, cy + 31);
+                        ctx.lineTo(cx + 7, cy + 18);
+                        ctx.lineTo(cx + 1, cy + 18);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                } else if (o.type === 'owl') {
+                    const cx = o.x + o.w / 2;
+                    const cy = o.y + o.h / 2;
+                    const flap = Math.sin(animTime * 14 + o.phase) * 9;
+                    // Alas
+                    ctx.strokeStyle = '#78350f';
+                    ctx.lineWidth = 4;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 4, cy);
+                    ctx.quadraticCurveTo(cx - 14, cy - 10 + flap, cx - 20, cy + flap * 0.5);
+                    ctx.moveTo(cx + 4, cy);
+                    ctx.quadraticCurveTo(cx + 14, cy - 10 + flap, cx + 20, cy + flap * 0.5);
+                    ctx.stroke();
+                    // Cuerpo
+                    ctx.fillStyle = '#451a03';
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, 11, 13, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Ojos brillantes
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(cx - 4, cy - 4, 2.5, 0, Math.PI * 2);
+                    ctx.arc(cx + 4, cy - 4, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    const cx = o.x + o.w / 2;
+                    const cy = o.y + o.h / 2;
+                    ctx.translate(cx, cy);
+                    ctx.rotate(animTime * 5 + o.phase);
+                    ctx.fillStyle = '#7dd3fc';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.beginPath();
+                    ctx.arc(-3, -3, 9, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(-14, 0); ctx.lineTo(14, 0);
+                    ctx.moveTo(0, -14); ctx.lineTo(0, 14);
+                    ctx.stroke();
+                }
+                ctx.restore();
             }
 
             function spawnHouse() {
@@ -835,6 +988,9 @@
                 totalGiftsDelivered = 0;
                 giftsThrown = 0;
                 playElapsedMs = 0;
+                santaX = 80;
+                santaY = Math.max(76, Math.min(110, H * 0.14));
+                santaInvuln = 0;
                 particles = [];
                 floatingTexts = [];
 
@@ -848,13 +1004,19 @@
                 startLevel(1);
             }
 
+            function clearKeys() {
+                for (const k in keys) keys[k] = false;
+            }
+
             function togglePause() {
                 if (gameState === 'playing') {
                     gameState = 'paused';
+                    clearKeys();
                     pauseScreen.classList.remove('hidden');
                     updateControlIcons();
                 } else if (gameState === 'paused') {
                     gameState = 'playing';
+                    clearKeys();
                     pauseScreen.classList.add('hidden');
                     updateControlIcons();
                 }
@@ -951,6 +1113,10 @@
             });
 
             window.addEventListener('keydown', (e) => {
+                if (e.code in keys) {
+                    keys[e.code] = true;
+                    if (gameState === 'playing') e.preventDefault();
+                }
                 if (e.code === 'Space' && gameState === 'playing') {
                     e.preventDefault();
                     dropGift();
@@ -960,6 +1126,12 @@
                     }
                 }
             });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.code in keys) keys[e.code] = false;
+            });
+
+            window.addEventListener('blur', clearKeys);
 
             canvas.addEventListener('pointerdown', () => {
                 if (gameState === 'playing') dropGift();
@@ -1214,19 +1386,98 @@
                         if (currSec !== prevSec) {
                             hudTime.textContent = formatTime(currSec);
                         }
-                        santaX += Math.sin(animTime * 1.4) * 0.65 * dt;
-                        const maxSantaX = Math.max(20, W * 0.32);
-                        if (santaX < 20) santaX = 20;
+                        const sleighScale = W < 520 ? Math.max(0.62, W / 520) : 1;
+                        const moveSpeed = 4.6 * dt;
+                        const moveLeft = keys.ArrowLeft || keys.KeyA;
+                        const moveRight = keys.ArrowRight || keys.KeyD;
+                        const moveUp = keys.ArrowUp || keys.KeyW;
+                        const moveDown = keys.ArrowDown || keys.KeyS;
+
+                        if (moveLeft) santaX -= moveSpeed;
+                        if (moveRight) santaX += moveSpeed;
+                        if (moveUp) santaY -= moveSpeed;
+                        if (moveDown) santaY += moveSpeed;
+                        if (!moveLeft && !moveRight) {
+                            santaX += Math.sin(animTime * 1.4) * 0.45 * dt;
+                        }
+
+                        const maxSantaX = Math.max(60, W - 270 * sleighScale);
+                        const minSantaY = 58;
+                        const maxSantaY = Math.max(120, H - 220);
+                        if (santaX < 16) santaX = 16;
                         if (santaX > maxSantaX) santaX = maxSantaX;
+                        if (santaY < minSantaY) santaY = minSantaY;
+                        if (santaY > maxSantaY) santaY = maxSantaY;
+
+                        if (santaInvuln > 0) santaInvuln = Math.max(0, santaInvuln - dt);
 
                         houseTimer -= dt;
                         if (houseTimer <= 0) {
                             spawnHouse();
                             houseTimer = Math.max(68, 148 - level * 3);
                         }
+
+                        if (level >= 3) {
+                            obstacleTimer -= dt;
+                            if (obstacleTimer <= 0) {
+                                spawnObstacle();
+                                obstacleTimer = Math.max(65, 175 - level * 5);
+                            }
+                        }
                     }
 
-                    drawSantaSleigh(santaX, santaY);
+                    if (santaInvuln > 0 && Math.floor(santaInvuln / 5) % 2 === 1) {
+                        ctx.save();
+                        ctx.globalAlpha = 0.45;
+                        drawSantaSleigh(santaX, santaY);
+                        ctx.restore();
+                    } else {
+                        drawSantaSleigh(santaX, santaY);
+                    }
+
+                    // Obstáculos en el cielo
+                    const sleighScaleObs = W < 520 ? Math.max(0.62, W / 520) : 1;
+                    const sx = santaX + 8 * sleighScaleObs;
+                    const sy = santaY - 12 * sleighScaleObs;
+                    const sw = 175 * sleighScaleObs;
+                    const sh = 46 * sleighScaleObs;
+
+                    for (let i = obstacles.length - 1; i >= 0; i--) {
+                        const o = obstacles[i];
+                        if (gameState === 'playing') {
+                            o.x -= o.speed * dt;
+                            if (o.type === 'owl') {
+                                o.y += Math.sin(animTime * 4 + o.phase) * 1.35 * dt;
+                            } else if (o.type === 'snowball') {
+                                o.y += o.vy * dt;
+                            }
+
+                            if (santaInvuln <= 0 &&
+                                sx < o.x + o.w - 6 &&
+                                sx + sw > o.x + 6 &&
+                                sy < o.y + o.h - 4 &&
+                                sy + sh > o.y + 4) {
+                                santaInvuln = 75;
+                                combo = 0;
+                                score = Math.max(0, score - 50);
+                                Sound.miss();
+                                spawnParticles(santaX + 40 * sleighScaleObs, santaY + 12 * sleighScaleObs, '#f87171', 14);
+                                floatingTexts.push({
+                                    x: santaX + 40 * sleighScaleObs,
+                                    y: santaY - 10,
+                                    text: '-50',
+                                    life: 1,
+                                    color: '#f87171'
+                                });
+                                updateHUD();
+                            }
+                        }
+
+                        drawObstacle(o);
+                        if (o.x + o.w < -60 || o.y < -40 || o.y > H) {
+                            obstacles.splice(i, 1);
+                        }
+                    }
 
                     // Humo de chimeneas
                     for (let i = smokePuffs.length - 1; i >= 0; i--) {
